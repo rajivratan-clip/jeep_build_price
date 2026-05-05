@@ -20,11 +20,11 @@ export function Configurator() {
   if (!model) return null;
 
   return (
-    <div className="min-h-screen bg-white relative pb-32 lg:pb-0">
+    <div className="flex-1 w-full flex flex-col bg-white relative pb-32 lg:pb-0">
 
       {/* Top Navigation Bar */}
       <div className="sticky top-0 z-50 bg-white border-b border-gray-200">
-        <div className="max-w-[1600px] mx-auto px-4 flex justify-between items-center h-16">
+        <div className="w-full px-4 flex justify-between items-center h-16">
           <div className="flex items-center gap-4">
             <button
               onClick={() => store.setView('selection')}
@@ -49,11 +49,11 @@ export function Configurator() {
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto flex flex-col lg:flex-row relative">
+      <div className="flex-1 w-full flex flex-col lg:flex-row relative">
 
         {/* Left Side: Sticky Vehicle Image */}
-        <div className="w-full lg:w-1/2 lg:sticky lg:top-16 lg:h-[calc(100vh-64px)] flex flex-col justify-start pt-12 lg:pt-24 px-4 lg:px-12 bg-white z-10 transition-all">
-          <div className="relative aspect-video w-full max-w-2xl mx-auto">
+        <div className="w-full lg:w-1/2 lg:sticky lg:top-16 lg:h-[calc(100%-64px)] flex flex-col justify-start pt-12 lg:pt-24 px-4 lg:px-12 bg-white z-10 transition-all">
+          <div className="relative aspect-video w-full max-w-full mx-auto">
             {/* Base vehicle image */}
             <img
               src={model.images?.[store.selectedColorId] || model.image}

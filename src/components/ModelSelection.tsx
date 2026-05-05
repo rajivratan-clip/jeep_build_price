@@ -6,7 +6,7 @@ import { cn } from '../lib/utils';
 
 export function ModelSelection() {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold uppercase tracking-widest text-[#111]">SELECT YOUR GRAND CHEROKEE</h1>
         <p className="text-sm text-gray-600 mt-2 max-w-3xl">

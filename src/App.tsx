@@ -32,9 +32,11 @@ export default function App() {
   const view = useConfiguratorStore(state => state.view);
 
   return (
-    <div className="font-sans antialiased text-[#111]">
+    <div className="font-sans antialiased text-[#111] flex-1 flex flex-col w-full h-full">
       <GlobalHeader />
-      {view === 'selection' ? <ModelSelection /> : <Configurator />}
+      <main className="flex-1 w-full flex flex-col relative">
+        {view === 'selection' ? <ModelSelection /> : <Configurator />}
+      </main>
     </div>
   );
 }
