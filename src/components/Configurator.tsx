@@ -178,7 +178,7 @@ export function Configurator() {
                       </div>
                     </div>
                     <div className="flex-1">
-                      <div className="font-bold text-sm uppercase flex items-center justify-between">
+                      <div className="font-bold text-sm uppercase flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
                         {pkg.name}
                         <span className="text-sm font-normal text-gray-500">${pkg.price.toLocaleString()}</span>
                       </div>
@@ -325,28 +325,28 @@ function OptionCard({
     <button
       onClick={onClick}
       className={cn(
-        "flex w-full text-left border transition-all overflow-hidden relative",
+        "flex flex-col sm:flex-row w-full text-left border transition-all overflow-hidden relative",
         selected ? "border-[#111] bg-gray-50" : "border-gray-200 hover:border-gray-400",
         !hideCheckbox && "cursor-pointer"
       )}
     >
       {image && (
-        <div className="w-24 shrink-0 bg-white border-r border-gray-200 flex items-center justify-center p-2">
-          <img src={image} alt="" className="w-full h-auto object-contain" />
+        <div className="w-full sm:w-28 shrink-0 bg-white border-b sm:border-b-0 sm:border-r border-gray-200 flex items-center justify-center p-4 sm:p-2">
+          <img src={image} alt="" className="w-full h-auto max-h-32 sm:max-h-none object-contain" />
         </div>
       )}
-      <div className="flex-1 p-4 flex items-center justify-between gap-4">
+      <div className="flex-1 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
         <div>
-          <div className="font-bold text-sm uppercase pr-4">{title}</div>
+          <div className="font-bold text-sm uppercase">{title}</div>
           {description && <div className="text-xs text-gray-600 mt-1">{description}</div>}
         </div>
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 w-full sm:w-auto mt-2 sm:mt-0">
           <div className="text-sm font-medium whitespace-nowrap text-gray-600">
             {price === 0 ? 'Standard' : `+$${price.toLocaleString()}`}
           </div>
           {!hideCheckbox && (
             <div className={cn(
-              "w-5 h-5 rounded-full border flex items-center justify-center transition-colors",
+              "w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0",
               selected ? "bg-[#111] border-[#111]" : "border-gray-400"
             )}>
               {selected && <Check className="w-3 h-3 text-white" />}
