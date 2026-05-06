@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { vehicleModels, type DriveType, type SeatingType } from '../data';
+import { vehicleModels, type DoorType } from '../data';
 import { useConfiguratorStore } from '../store';
 import { Info, Check } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -8,7 +8,7 @@ export function ModelSelection() {
   return (
     <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold uppercase tracking-widest text-[#111]">SELECT YOUR GRAND CHEROKEE</h1>
+        <h1 className="text-3xl font-bold uppercase tracking-widest text-[#111]">SELECT YOUR WRANGLER</h1>
         <p className="text-sm text-gray-600 mt-2 max-w-3xl">
           Pricing and product availability may vary between website and dealer. Pricing shown is nonbinding and does not constitute an offer. All features and options may not be currently available. Please contact your dealer for updated vehicle pricing and product availability.
         </p>
@@ -36,12 +36,11 @@ export function ModelSelection() {
   );
 }
 
-function ModelCard({ model }: { model: typeof vehicleModels[0] }) {
+function ModelCard({ model }: { key?: string | number; model: typeof vehicleModels[0] }) {
   const selectModel = useConfiguratorStore(state => state.selectModel);
-  const [localSeating, setLocalSeating] = useState<SeatingType>(model.availableSeating.includes('3-row') ? '3-row' : '2-row');
-  const [localDrive, setLocalDrive] = useState<DriveType>(model.availableDrive.includes('4x4') ? '4x4' : '4x2');
+  const [localDoors, setLocalDoors] = useState<DoorType>(model.availableDoors.includes('4-Door') ? '4-Door' : '2-Door');
 
-  const priceAdjustment = (localSeating === '3-row' ? 2000 : 0) + (localDrive === '4x4' ? 2000 : 0);
+  const priceAdjustment = (localDoors === '4-Door' && model.availableDoors.includes('2-Door') ? 2000 : 0);
   const displayPrice = model.basePrice + priceAdjustment;
   
   // Just a simple calculation for display purposes
@@ -70,46 +69,24 @@ function ModelCard({ model }: { model: typeof vehicleModels[0] }) {
 
         <div className="space-y-6">
           <div>
-            <div className="text-sm font-bold text-[#111] mb-2 uppercase">Seating</div>
-            {model.availableSeating.length > 1 ? (
+            <div className="text-sm font-bold text-[#111] mb-2 uppercase">Doors</div>
+            {model.availableDoors.length > 1 ? (
               <div className="flex border border-gray-300 rounded-sm overflow-hidden">
                 <button
-                  className={cn("flex-1 py-2 text-sm font-medium transition-colors", localSeating === '3-row' ? 'bg-[#4B4E4D] text-white' : 'bg-white text-gray-700 hover:bg-gray-50')}
-                  onClick={() => setLocalSeating('3-row')}
+                  className={cn("flex-1 py-2 text-sm font-medium transition-colors", localDoors === '2-Door' ? 'bg-[#4B4E4D] text-white' : 'bg-white text-gray-700 hover:bg-gray-50')}
+                  onClick={() => setLocalDoors('2-Door')}
                 >
-                  3-row
+                  2-Door
                 </button>
                 <button
-                  className={cn("flex-1 py-2 text-sm font-medium transition-colors", localSeating === '2-row' ? 'bg-[#4B4E4D] text-white' : 'bg-white text-gray-700 hover:bg-gray-50')}
-                  onClick={() => setLocalSeating('2-row')}
+                  className={cn("flex-1 py-2 text-sm font-medium transition-colors", localDoors === '4-Door' ? 'bg-[#4B4E4D] text-white' : 'bg-white text-gray-700 hover:bg-gray-50')}
+                  onClick={() => setLocalDoors('4-Door')}
                 >
-                  2-row
+                  4-Door
                 </button>
               </div>
             ) : (
-              <div className="text-sm text-gray-700 py-2">Available only in {model.availableSeating[0]}</div>
-            )}
-          </div>
-
-          <div>
-            <div className="text-sm font-bold text-[#111] mb-2 uppercase">Drive</div>
-            {model.availableDrive.length > 1 ? (
-              <div className="flex border border-gray-300 rounded-sm overflow-hidden">
-                <button
-                  className={cn("flex-1 py-2 text-sm font-medium transition-colors", localDrive === '4x4' ? 'bg-[#4B4E4D] text-white' : 'bg-white text-gray-700 hover:bg-gray-50')}
-                  onClick={() => setLocalDrive('4x4')}
-                >
-                  4x4
-                </button>
-                <button
-                  className={cn("flex-1 py-2 text-sm font-medium transition-colors", localDrive === '4x2' ? 'bg-[#4B4E4D] text-white' : 'bg-white text-gray-700 hover:bg-gray-50')}
-                  onClick={() => setLocalDrive('4x2')}
-                >
-                  4x2
-                </button>
-              </div>
-            ) : (
-              <div className="text-sm text-gray-700 py-2">Available only in {model.availableDrive[0]}</div>
+              <div className="text-sm text-gray-700 py-2">Available only in {model.availableDoors[0]}</div>
             )}
           </div>
         </div>
@@ -117,7 +94,7 @@ function ModelCard({ model }: { model: typeof vehicleModels[0] }) {
 
       <div className="p-4 bg-white border-t border-gray-100">
         <button 
-          onClick={() => selectModel(model.id, localSeating, localDrive)}
+          onClick={() => selectModel(model.id, localDoors)}
           className="w-full bg-[#1e3d3b] hover:bg-[#162b29] text-white font-bold py-3 px-4 uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
         >
           Build

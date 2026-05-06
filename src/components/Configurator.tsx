@@ -20,7 +20,7 @@ export function Configurator() {
   if (!model) return null;
 
   return (
-    <div className="flex-1 w-full flex flex-col bg-white relative pb-32 lg:pb-0">
+    <div className="flex-1 w-full flex flex-col bg-white relative pb-32">
 
       {/* Top Navigation Bar */}
       <div className="sticky top-0 z-50 bg-white border-b border-gray-200">
@@ -114,6 +114,8 @@ export function Configurator() {
                 ))}
               </div>
             </div>
+
+            <PackageGroup tab="exterior" />
           </section>
 
           {/* INTERIOR */}
@@ -155,39 +157,14 @@ export function Configurator() {
                 ))}
               </div>
             </div>
+
+            <PackageGroup tab="interior" />
           </section>
 
           {/* PACKAGES */}
           <section id="packages" className="scroll-mt-24">
             <h2 className="text-3xl font-bold uppercase tracking-widest mb-8">Packages</h2>
-            <h3 className="font-bold uppercase tracking-wider text-sm mb-4">Additional Equipment & Groups</h3>
-            <div className="grid grid-cols-1 gap-4">
-              {packageOptions.map(pkg => (
-                <div
-                  key={pkg.id}
-                  className={cn(
-                    "flex flex-col border transition-all cursor-pointer relative",
-                    store.selectedPackages.includes(pkg.id) ? "border-[#111] bg-gray-50" : "border-gray-200 hover:border-gray-400"
-                  )}
-                  onClick={() => store.togglePackage(pkg.id)}
-                >
-                  <div className="p-4 flex items-start gap-4">
-                    <div className="pt-1">
-                      <div className={cn("w-5 h-5 border rounded-sm flex items-center justify-center", store.selectedPackages.includes(pkg.id) ? "bg-[#111] border-[#111]" : "border-gray-400")}>
-                        {store.selectedPackages.includes(pkg.id) && <Check className="w-3.5 h-3.5 text-white" />}
-                      </div>
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-bold text-sm uppercase flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
-                        {pkg.name}
-                        <span className="text-sm font-normal text-gray-500">${pkg.price.toLocaleString()}</span>
-                      </div>
-                      <div className="text-sm text-gray-600 mt-2">{pkg.description}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <PackageGroup tab="packages" />
           </section>
 
           {/* POWERTRAIN & SUMMARY PREVIEW */}
@@ -289,17 +266,81 @@ export function Configurator() {
         </div>
       </div>
 
-      {/* Sticky Bottom Summary Bar (Mobile / Tablet) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-50 flex items-center justify-between shadow-2xl">
-        <div>
-          <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Net Price</div>
-          <div className="text-xl font-bold pl-1">${totalPrice.toLocaleString()}</div>
+      {/* Sticky Bottom Summary Bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 lg:p-6 z-50 flex items-center justify-between shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)]">
+        <div className="flex items-center gap-8">
+          <div>
+            <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Net Price</div>
+            <div className="text-xl lg:text-2xl font-bold">${totalPrice.toLocaleString()}</div>
+          </div>
+          <div className="hidden sm:block border-l pl-8 border-gray-200">
+            <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Est. Lease</div>
+            <div className="text-lg lg:text-xl font-bold">${Math.round(totalPrice / 85)}<span className="text-sm font-normal text-gray-500">/mo</span></div>
+          </div>
         </div>
-        <button className="bg-[#1e3d3b] hover:bg-[#162b29] text-white px-6 py-3 font-bold uppercase tracking-wider text-sm transition-colors">
-          Summary
-        </button>
+        <div className="flex items-center gap-4">
+          <a href="#summary" className="hidden sm:block text-sm font-bold uppercase tracking-wider hover:text-gray-600 transition-colors">
+            View Details
+          </a>
+          <a href="#summary" className="bg-[#1e3d3b] hover:bg-[#162b29] text-white px-6 lg:px-10 py-3 lg:py-4 font-bold uppercase tracking-wider text-sm transition-colors shadow-lg shadow-[#1e3d3b]/20">
+            Summary
+          </a>
+        </div>
       </div>
 
+    </div>
+  );
+}
+
+function PackageGroup({ tab }: { tab: 'exterior' | 'interior' | 'packages' }) {
+  const store = useConfiguratorStore();
+  const options = packageOptions.filter(p => p.tab === tab);
+
+  if (options.length === 0) return null;
+
+  const categories = [...new Set(options.map(o => o.category || 'Other Options'))];
+
+  return (
+    <div className="space-y-8 mt-12">
+      {categories.map(category => (
+        <div key={category}>
+          <h3 className="font-bold uppercase tracking-wider text-sm mb-4">{category}</h3>
+          <div className="grid grid-cols-1 gap-4">
+            {options.filter(o => (o.category || 'Other Options') === category).map(pkg => (
+              <div
+                key={pkg.id}
+                className={cn(
+                  "flex flex-col sm:flex-row border transition-all cursor-pointer relative overflow-hidden",
+                  store.selectedPackages.includes(pkg.id) ? "border-[#111] bg-gray-50" : "border-gray-200 hover:border-gray-400"
+                )}
+                onClick={() => store.togglePackage(pkg.id)}
+              >
+                {pkg.image && (
+                  <div className="w-full sm:w-32 shrink-0 bg-white border-b sm:border-b-0 sm:border-r border-gray-200 flex items-center justify-center p-4">
+                    <img src={pkg.image} alt={pkg.name} className="w-full h-auto max-h-32 object-contain" />
+                  </div>
+                )}
+                <div className="p-4 flex items-start gap-4 flex-1">
+                  <div className="pt-1 shrink-0">
+                    <div className={cn("w-5 h-5 border rounded-sm flex items-center justify-center transition-colors", store.selectedPackages.includes(pkg.id) ? "bg-[#111] border-[#111]" : "border-gray-400")}>
+                      {store.selectedPackages.includes(pkg.id) && <Check className="w-3.5 h-3.5 text-white" />}
+                    </div>
+                  </div>
+                  <div className="flex-1 w-full">
+                    <div className="font-bold text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
+                      {pkg.name}
+                      <span className="text-sm font-medium text-gray-600 whitespace-nowrap">
+                        {pkg.price === 0 ? 'Standard' : `+$${pkg.price.toLocaleString()}`}
+                      </span>
+                    </div>
+                    {pkg.description && <div className="text-sm text-gray-600 mt-2">{pkg.description}</div>}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -313,6 +354,7 @@ function OptionCard({
   description,
   hideCheckbox = false
 }: {
+  key?: string | number;
   selected: boolean;
   onClick: () => void;
   title: string;

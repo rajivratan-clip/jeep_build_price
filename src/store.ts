@@ -7,15 +7,13 @@ import {
   packageOptions,
   powertrainOptions,
   transmissionOptions,
-  type DriveType,
-  type SeatingType
+  type DoorType
 } from './data';
 
 interface ConfiguratorState {
   view: 'selection' | 'configurator';
   selectedModelId: string | null;
-  seating: SeatingType;
-  drive: DriveType;
+  doors: DoorType;
   selectedColorId: string;
   selectedWheelId: string;
   selectedInteriorId: string;
@@ -25,9 +23,8 @@ interface ConfiguratorState {
   
   // Actions
   setView: (view: 'selection' | 'configurator') => void;
-  selectModel: (id: string, initialSeating?: SeatingType, initialDrive?: DriveType) => void;
-  setSeating: (seating: SeatingType) => void;
-  setDrive: (drive: DriveType) => void;
+  selectModel: (id: string, initialDoors?: DoorType) => void;
+  setDoors: (doors: DoorType) => void;
   setColor: (id: string) => void;
   setWheel: (id: string) => void;
   setInterior: (id: string) => void;
@@ -42,8 +39,7 @@ interface ConfiguratorState {
 export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
   view: 'selection',
   selectedModelId: null,
-  seating: '2-row',
-  drive: '4x2',
+  doors: '4-Door',
   selectedColorId: exteriorColors[0].id,
   selectedWheelId: wheelOptions[0].id,
   selectedInteriorId: interiorOptions[0].id,
@@ -53,24 +49,19 @@ export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
 
   setView: (view) => set({ view }),
   
-  selectModel: (id, initialSeating, initialDrive) => {
+  selectModel: (id, initialDoors) => {
     const model = vehicleModels.find(m => m.id === id);
     if (!model) return;
     
     // Default to the provided or the first available option for the model
-    const newSeating = initialSeating && model.availableSeating.includes(initialSeating) 
-      ? initialSeating 
-      : model.availableSeating[0];
-      
-    const newDrive = initialDrive && model.availableDrive.includes(initialDrive)
-      ? initialDrive
-      : model.availableDrive[0];
+    const newDoors = initialDoors && model.availableDoors.includes(initialDoors) 
+      ? initialDoors 
+      : model.availableDoors[0];
       
     set({
       selectedModelId: id,
       view: 'configurator',
-      seating: newSeating,
-      drive: newDrive,
+      doors: newDoors,
       // Reset options when changing models (simplification)
       selectedColorId: exteriorColors[0].id,
       selectedWheelId: wheelOptions[0].id,
@@ -81,8 +72,7 @@ export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
     });
   },
   
-  setSeating: (seating) => set({ seating }),
-  setDrive: (drive) => set({ drive }),
+  setDoors: (doors) => set({ doors }),
   setColor: (id) => set({ selectedColorId: id }),
   setWheel: (id) => set({ selectedWheelId: id }),
   setInterior: (id) => set({ selectedInteriorId: id }),
@@ -128,9 +118,8 @@ export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
     // Add destination fee
     total += 1795; // Jeep standard destination charge
     
-    // Add upcharges for 3-row or 4x4
-    if (state.seating === '3-row') total += 2000;
-    if (state.drive === '4x4') total += 2000;
+    // Add upcharges for 4-Door
+    if (state.doors === '4-Door') total += 2000;
     
     return total;
   }
